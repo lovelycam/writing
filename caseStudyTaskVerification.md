@@ -7,6 +7,7 @@ I built an AI agent skill that checks whether the steps in a task topic match wh
 - **Designed** the three-layer verification method and how findings are ranked by evidence.
 - **Implemented** the skill, including its browser-based interface checks.
 - **Ran** the verifications and produced the discrepancy reports.
+- **Led adoption** by training writers and content engineers on other teams and product areas, and presenting the skill at org-wide expos and talks.
 
 **Tools:** Claude Code, Playwright, REST APIs, Markdown, DITA
 
@@ -54,7 +55,6 @@ Checking that every documented option exists isn't enough. That test passes even
 - It can't confirm runtime behavior, such as whether a connection succeeds with real credentials.
 - Results reflect one environment's configuration, and other environments might differ.
 - A contradiction is strong evidence, not proof, because source code and metadata can also be out of date.
-- It's designed to work across product areas.
 
 ## Results
 | Measure | Result |
