@@ -1,11 +1,10 @@
-# Chris Campbell: Technical Writing Portfolio
+# Campbell: Technical Writing Portfolio
 
-I'm a content engineer and technical writer. I create comprehensive developer-focused documentation, tutorials, diagrams, and onboarding guides for cloud, client, and DevOps platforms.
+I'm a Developer Experience (DevX) and Platform Documentation Lead with 10+ years of experience owning end-to-end developer surfaces, unified information architectures, and API-first documentation systems for complex cloud and developer platforms.
 
 ## Writing samples
 
 | Sample | Type | Audience | What the reader can do |
 | --- | --- | --- | --- |
 | [Asynchronous Network API Calls in Python](asyncApiCallsPython.md) | Tutorial | Developers new to `asyncio` | Make concurrent API requests |
-| [`findNeedles()`](findNeedlesAPIReference.md) | API reference | Java developers | Call the method and predict its results |
-| [Tic-Tac-Toe](ticTacToe.md) | Instructions | New players | Set up and play a game |
+| [findNeedles()](findNeedlesAPIReference.md) | API reference | Java developers | Call the method and predict its results |
