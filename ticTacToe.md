@@ -1,20 +1,41 @@
 # Tic-Tac-Toe
-An enjoyable and strategic two-player game!
-
-## Overview
-Assign one player the letter `X` and the other player `O`. Players take turns drawing their letters on a simple grid. The first player to draw three letters in a row wins.
+A two-player game in which each player, `X` or `O`, tries to get three in a row on a 3×3 grid.
 
 ## Setup
-Draw a game board grid that is 3 squares by 3 squares.
- 
+Draw a grid that is 3 squares by 3 squares:
+
+```
+   |   |
+---+---+---
+   |   |
+---+---+---
+   |   |
+```
+
 ## Gameplay
-A heads-or-tails coin toss determines who goes first. The winner draws their letter in any square on the game board grid. The other player then draws their letter in any open square. 
+1. Toss a coin to decide who goes first.
+2. The winner of the coin toss draws their letter in any square.
+3. The other player draws their letter in any open square.
+4. Continue taking turns until the game ends in one of two ways:
+   - **Win:** A player has three letters in a row (horizontal, vertical, or diagonal).
+   - **Draw:** All nine squares are filled and neither player has three in a row.
 
-Players alternate drawing their letters in open squares until there are three of the same letter in a row (horizontal, vertical, or diagonal). This is considered a win. The winner of the game goes first in the next round.
+In the next round, the winner goes first. After a draw, toss the coin again.
 
-A game results in a stalemate if all 9 squares are filled before a player wins.
+This is a winning game for `X`, with three in a diagonal row:
+
+```
+ X | O |
+---+---+---
+ O | X |
+---+---+---
+   |   | X
+```
 
 ## Strategy
-Generally the first player dominates because they can draw their letter in any square. Drawing in corner squares is advantageous, as it sets up three possible directions to win: horizontal, vertical, and diagonal. 
+- **Take the center if you can.** It's part of four possible lines: one horizontal, one vertical, and two diagonal.
+- **Choose corners next.** Each corner is part of three lines, while each side square is part of only two.
+- **Block your opponent.** If they have two letters in a row and the third square is open, draw your letter there.
+- **Play for a draw when you go second.** A draw leads to a new coin toss, which gives you a chance to go first.
 
-The second player must decide if they will draw defensively, e.g. should they block the first player from drawing three in a row. Forcing a stalemate is often an appropriate defensive strategy since this will force a coin toss, and will allow for the possibility to go first and control the next game.
+Going first is an advantage, but if neither player makes a mistake, the game ends in a draw.
