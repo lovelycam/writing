@@ -9,7 +9,7 @@ I built an AI agent skill that checks whether the steps in a task topic match wh
 - **Ran** the verifications and produced the discrepancy reports.
 - **Led adoption** by training writers and content engineers on other teams and product areas, and presenting the skill at org-wide expos and talks.
 
-**Tools:** Claude Code, Playwright, REST APIs, Markdown, DITA
+**Tools:** Claude Code, Playwright, REST APIs, Markdown, DITA, Amplitude, Google Analytics, Tableau
 
 ## The product
 The task topic documentation guides customers through connecting external data sources, such as Google Docs, to a proprietary CRM system using a leading SaaS product.
@@ -64,6 +64,8 @@ Checking that every documented option exists isn't enough. That test passes even
 | Time to verify one topic | 8 minutes, excluding UI testing |
 
 Source code and API checks were usually enough.
+
+Using Amplitude, Google Analytics, and Tableau, I measured the effect on customer feedback. After the topics were corrected, customers submitted fewer reports of documentation problems through the docs' feedback form. The topics also received more favorable "thumbs up" ratings from the docs' thumbs up or down feedback mechanism.
 
 In one case, the skill found that a topic omitted some of the authentication methods in a dropdown list, leaving customers with incomplete and confusing instructions. This finding led to a corrected topic that helps customers set up the connection successfully.
 
