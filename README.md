@@ -1,4 +1,11 @@
-### Writing Samples
-- [Asynchronous Network API Calls in Python](https://github.com/lovelycam/writing/blob/main/asyncApiCallsPython.md)
-- [API Reference Sample: findNeedles()](https://github.com/lovelycam/writing/blob/main/findNeedlesAPIReference.md)
-- [Tic-Tac-Toe Instructions](https://github.com/lovelycam/writing/blob/main/ticTacToe.md)
+# Chris Campbell: Technical Writing Portfolio
+
+I'm a content engineer and technical writer. I create comprehensive developer-focused documentation, tutorials, diagrams, and onboarding guides for cloud, client, and DevOps platforms.
+
+## Writing samples
+
+| Sample | Type | Audience | What the reader can do |
+| --- | --- | --- | --- |
+| [Asynchronous Network API Calls in Python](asyncApiCallsPython.md) | Tutorial | Developers new to `asyncio` | Make concurrent API requests |
+| [`findNeedles()`](findNeedlesAPIReference.md) | API reference | Java developers | Call the method and predict its results |
+| [Tic-Tac-Toe](ticTacToe.md) | Instructions | New players | Set up and play a game |

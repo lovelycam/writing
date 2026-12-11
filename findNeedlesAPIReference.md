@@ -1,4 +1,4 @@
-## findNeedles
+# findNeedles
 
 ```java
 public static void findNeedles(String haystack, String[] needles)
@@ -6,35 +6,38 @@ public static void findNeedles(String haystack, String[] needles)
 
 Searches a `haystack` string for values specified in the `needles` string array.
 
-#### Parameters
+## Parameters
 
 Parameter | Description
 ------------ | -------------
 `haystack` | The string to be searched.
 `needles` | The string array values to search for (maximum of 5).
 
-#### Output
-The `needles` strings and the number of times each string was found.
+## Output
+The method returns nothing (`void`). It prints each string in `needles`, in array order, with the number of times it was found.
 
-#### Usage
+## Exceptions
+The method throws a `NullPointerException` if `haystack`, `needles`, or any element of `needles` is `null`.
+
+## Usage
 ```java
-String haystack = "layla lisa";
-String[] needles = {"layla", "lisa", "chris", "caleb"};
+String haystack = "usha emily";
+String[] needles = {"usha", "emily", "jason", "anand"};
 findNeedles(haystack, needles);
 ```
 
 The following is printed in the console:
 
 ```java
-layla: 1
-lisa: 1
-chris: 0
-caleb: 0
+usha: 1
+emily: 1
+jason: 0
+anand: 0
 ```
 
-#### Implementation Details
+## Implementation Details
 
-The `findNeedles` method accepts two arguments: `haystack` (a string), and `needles` (a string array). Each string in the `needles` array is compared against delimited words in the `haystack` string. Comparisons are case-sensitive.
+The `findNeedles` method accepts two arguments: `haystack` (a string), and `needles` (a string array). Each string in the `needles` array is compared against delimited words in the `haystack` string. Comparisons are case-sensitive and match whole words only.
 
 Words in the `haystack` string can be delimited by any of the following:
 
@@ -43,9 +46,11 @@ Words in the `haystack` string can be delimited by any of the following:
 - single quotation marks
 - tab characters
 - new lines
-- word boundaries
+- backspace characters
 - form feeds
 - carriage returns
+
+Other punctuation marks, such as commas and periods, are not delimiters. For example, in `"usha, emily."`, the words are `usha,` and `emily.`, so searching for `usha` or `emily` finds no match.
 
 The `findNeedles` method delimits `haystack` words by calling Java’s `split` method and passing a delimiting regular expression:
 
