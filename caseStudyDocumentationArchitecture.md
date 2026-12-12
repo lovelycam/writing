@@ -21,14 +21,14 @@ I made two significant architectural changes:
 I coordinated the publication of hundreds of interdependent pages in phases. The rollout spanned several products, not just the API gateway, so I worked with other teams of writers to agree on the order. Each page was published only after the pages it depended on were live, which minimized site downtime and prevented large numbers of broken links.
 
 ## IA principles applied
-- **Task-based organization:** Topics are grouped by jobs to be done, so the structure matches how readers think about their work, not how the product is built.
-- **Hierarchy and taxonomy:** A nested structure replaced a flat list of topics.
-- **Breadth versus depth:** The original hierarchy was very broad and shallow. Nesting reduced the number of choices at each level.
-- **Findability and discoverability:** Readers can locate information by scanning groups instead of searching through hundreds of sibling topics.
-- **Content consolidation:** Policy documentation merged into the core gateway documentation, giving readers one place to look.
-- **Co-location of related content:** Policy topics sit with the gateway topics they relate to.
-- **Dependency and release sequencing:** Phased publication released prerequisite content first.
-- **Scalability:** The nested structure can absorb new policies without crowding the top level.
+- **Task-based organization:** Topics are grouped by jobs to be done, so the structure matches how readers think about their work, not how the product is built. A reader who wants to secure an API looks under what they want to do, instead of needing to know which product component handles it. This reduces the product knowledge a reader needs before finding an answer.
+- **Hierarchy and taxonomy:** A nested structure replaced a flat list of topics. Related topics sit under clearly labeled parent groups, which shows how the content relates and gives readers a map of the documentation. Consistent groups and labels also help writers decide where new content belongs.
+- **Breadth versus depth:** The original hierarchy was very broad and shallow. A reader faced hundreds of topics at once and had to scan them all to find the right one. But in the balanced structure, each level offers only a few choices, and each choice narrows the search. Readers choose from a short list at each step instead of scanning a long one, so they find information faster and with less effort.
+- **Findability and discoverability:** Readers can locate information by scanning groups instead of searching through hundreds of sibling topics. Clear group labels help readers find what they're looking for, and help them come across related content they didn't know to search for. Findability was the central problem the project set out to solve.
+- **Content consolidation:** Policy documentation merged into the core gateway documentation, giving readers one place to look. Before, readers had to know that policies were documented separately and search both sets of pages. Consolidation also surfaced duplicate and, occasionally, conflicting content.
+- **Co-location of related content:** Policy topics sit with the gateway topics they relate to. A reader working on a task finds the related procedures and reference together, without following cross-links between separate sections. This also reduced reliance on the tangled cross-links that made related topics hard to connect.
+- **Dependency and release sequencing:** Phased publication released prerequisite content first. Each page went live only after the pages it depended on, which prevented broken links and minimized site downtime. Agreeing on the order across several products made this a cross-team effort.
+- **Scalability:** The nested structure can absorb new policies without crowding the top level. New topics join the relevant group, so the top-level groups stay stable and the structure doesn't need reorganizing as the product grows. Readers keep the paths they already know.
 
 ### Task-based organization
 Documentation can be organized around the product's components or around what readers are trying to do. The diagrams below show the same four topics organized both ways. They illustrate the shift I made.
@@ -57,32 +57,6 @@ flowchart TD
     T2 --> B2[Apply a policy]
     T2 --> B3[Configure authentication]
     T3 --> B4[View metrics]
-```
-
-### Breadth versus depth
-In the broad structure, a reader faced hundreds of topics at once and had to scan them all to find the right one. In the balanced structure, each level offers only a few choices, and each choice narrows the search. Readers choose from a short list at each step instead of scanning a long one, so they find information faster and with less effort.
-
-```mermaid
-flowchart TD
-    subgraph nested["Depth (after): several levels, few choices each"]
-        R2[Documentation] --> G1[Task group]
-        R2 --> G2[Task group]
-        R2 --> G3[Task group]
-        G1 --> N1[Topic]
-        G1 --> N2[Topic]
-        G2 --> N3[Topic]
-        G2 --> N4[Topic]
-        G3 --> N5[Topic]
-        G3 --> N6[Topic]
-    end
-    subgraph flat["Breadth (before): one level, many choices"]
-        R1[Documentation] --> F1[Topic]
-        R1 --> F2[Topic]
-        R1 --> F3[Topic]
-        R1 --> F4[Topic]
-        R1 --> F5[Topic]
-        R1 --> F6[Hundreds more topics]
-    end
 ```
 
 ### Scalability
