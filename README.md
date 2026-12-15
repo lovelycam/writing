@@ -15,4 +15,4 @@ I'm a Developer Experience (DevX) and Platform Documentation Lead with 10+ years
 | --- | --- | --- | --- |
 | [Agentic AI and Tool Protocols](agenticAiToolProtocols.md) | Concept guide | Developers and technical writers new to AI agents | Explain how agents use tools safely |
 | [Asynchronous Network API Calls in Python](asyncApiCallsPython.md) | Tutorial | Developers new to `asyncio` | Make concurrent API requests |
-| [findNeedles()](findNeedlesAPIReference.md) | API reference | Java developers | Call the method and predict its results |
+| [Weather Alerts API](weatherAlertsAPIReference.md) | REST API reference | Developers integrating the API, including into AI agents | Create, list, and cancel weather alerts |

@@ -1,0 +1,160 @@
+openapi: 3.1.0
+info:
+  title: Weather Alerts API
+  version: 1.0.0
+  description: A fictional API, written as a documentation sample.
+servers:
+  - url: https://api.example.com/v1
+security:
+  - apiKey: []
+
+paths:
+  /alerts:
+    get:
+      operationId: listAlerts
+      summary: List alerts
+      description: Returns your weather alerts, newest first.
+      parameters:
+        - name: limit
+          in: query
+          description: The most alerts to return in one page.
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          description: The nextCursor value from the previous page.
+          schema: { type: string }
+      responses:
+        "200":
+          description: A page of alerts.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AlertList" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+    post:
+      operationId: createAlert
+      summary: Create an alert
+      description: Creates an alert for one weather condition in one location.
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          description: A unique value that makes it safe to retry this request. The API remembers it for 24 hours.
+          schema: { type: string, maxLength: 255 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewAlert" }
+      responses:
+        "201":
+          description: The alert was created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Alert" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "409":
+          description: The Idempotency-Key was already used with a different body.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+  /alerts/{alertId}:
+    delete:
+      operationId: cancelAlert
+      summary: Cancel an alert
+      description: Permanently deletes an alert.
+      parameters:
+        - name: alertId
+          in: path
+          required: true
+          description: The id of the alert.
+          schema: { type: string }
+      responses:
+        "204":
+          description: The alert was canceled. The response has no body.
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404":
+          description: You have no alert with this id.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
+
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    NewAlert:
+      type: object
+      required: [location, condition, notifyBy]
+      additionalProperties: false
+      properties:
+        location:
+          type: string
+          minLength: 1
+          description: City name or ZIP Code.
+        condition:
+          type: string
+          enum: [rain, snow, high_wind, extreme_heat]
+          description: The weather that triggers the alert.
+        notifyBy:
+          type: string
+          enum: [email, sms]
+          description: How you're notified.
+    Alert:
+      type: object
+      required: [id, location, condition, notifyBy, createdAt]
+      properties:
+        id: { type: string, description: The alert's identifier. }
+        location: { type: string }
+        condition: { type: string, enum: [rain, snow, high_wind, extreme_heat] }
+        notifyBy: { type: string, enum: [email, sms] }
+        createdAt: { type: string, format: date-time }
+    AlertList:
+      type: object
+      required: [alerts, nextCursor]
+      properties:
+        alerts:
+          type: array
+          items: { $ref: "#/components/schemas/Alert" }
+        nextCursor:
+          type: [string, "null"]
+          description: Pass this as cursor to get the next page. Null on the last page.
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string }
+            message: { type: string }
+
+  responses:
+    BadRequest:
+      description: The request is invalid.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    Unauthorized:
+      description: The API key is missing or invalid.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    TooManyRequests:
+      description: You sent too many requests.
+      headers:
+        Retry-After:
+          description: Seconds to wait before you try again.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
