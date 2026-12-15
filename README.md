@@ -13,5 +13,6 @@ I'm a Developer Experience (DevX) and Platform Documentation Lead with 10+ years
 
 | Sample | Type | Audience | What the reader can do |
 | --- | --- | --- | --- |
+| [Agentic AI and Tool Protocols](agenticAiToolProtocols.md) | Concept guide | Developers and technical writers new to AI agents | Explain how agents use tools safely |
 | [Asynchronous Network API Calls in Python](asyncApiCallsPython.md) | Tutorial | Developers new to `asyncio` | Make concurrent API requests |
 | [findNeedles()](findNeedlesAPIReference.md) | API reference | Java developers | Call the method and predict its results |
