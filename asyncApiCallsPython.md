@@ -1,8 +1,8 @@
 # Asynchronous Network API Calls in Python
 
-A *synchronous* call is like ordering a latte, then waiting at the counter while the cashier makes it. The cashier can't take the next order until your latte is ready.
+A *synchronous* call is like ordering a latte, then waiting at the counter while the barista makes it. The barista can't take the next order until your latte is ready.
 
-An *asynchronous* call is like ordering a latte, then sitting down with a book. The cashier takes the next order while your latte is being made, and you pick it up when it's ready.
+An *asynchronous* call is like ordering a latte, then sitting down with a book. The barista takes the next order while your latte is being made, and you pick it up when it's ready.
 
 The same concepts apply to network API calls. Synchronous calls wait and block the process until the desired information is retrieved. Asynchronous calls let the program do other work while it waits. In Python, `asyncio` typically does this on a single thread: an *event loop* pauses a task that is waiting for a response and runs another task in the meantime.
 
@@ -64,7 +64,7 @@ $env:OPENWEATHER_API_KEY="your-key"
            print(f'{zip_code}: {temperature} degrees Fahrenheit')
    ```
 
-   All the requests share one [client session](https://docs.aiohttp.org/en/stable/client_reference.html). [`asyncio.gather()`](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather) runs them concurrently, so the program doesn't wait for one response before sending the next request. It returns the temperatures in the same order as the ZIP Codes.
+   All the requests share one [client session](https://docs.aiohttp.org/en/stable/client_reference.html). [`asyncio.gather()`](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather) runs them concurrently, so the program doesn't wait for one response before sending the next request. It returns the temperatures in the same order as the ZIP Codes. The `*` passes each coroutine to `gather()` as a separate argument.
 
 4. Start the event loop and report any failed request:
 
@@ -128,6 +128,7 @@ python weather.py
 | Message | Cause | Solution |
 | --- | --- | --- |
 | `ModuleNotFoundError: No module named 'aiohttp'` | The library isn't installed for the Python you're running. | Run `python -m pip install aiohttp`. |
+| `SSLCertVerificationError: [SSL: CERTIFICATE_VERIFY_FAILED]` | Python can't verify the server's certificate. Trusted certificates may be missing or out of date, or a company proxy may be inspecting traffic. | **macOS (python.org installer):** run `open "/Applications/Python 3.x/Install Certificates.command"`, replacing `3.x` with your version.<br>**Windows:** install system updates.<br>**Linux:** install or update the `ca-certificates` package.<br>**Company network:** ask IT for the root certificate and set `SSL_CERT_FILE` to its path. |
 | `KeyError: 'OPENWEATHER_API_KEY'` | The environment variable isn't set in this terminal. | Set the variable as shown in [Prerequisites](#prerequisites). |
 | `Request failed: 401 Unauthorized` | The API key is wrong or not yet active. | Check the key. If it's new, wait a few hours and try again. |
 | `Request failed: 404 Not Found` | The API doesn't recognize a ZIP Code. | Check the values in `ZIP_CODES`. |

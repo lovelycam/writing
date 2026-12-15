@@ -1,4 +1,4 @@
-# findNeedles
+# findNeedles()
 
 ```java
 public static void findNeedles(String haystack, String[] needles)
@@ -35,7 +35,7 @@ jason: 0
 anand: 0
 ```
 
-## Matching rules
+## Matching Rules
 Matching is case-sensitive and whole-word. Words are separated by spaces, quotation marks (single or double), tabs, new lines, carriage returns, form feeds, or backspaces.
 
 Other punctuation is part of the word. For example, in `"usha, emily."`, the words are `usha,` and `emily.`, so searching for `usha` or `emily` finds no match.
