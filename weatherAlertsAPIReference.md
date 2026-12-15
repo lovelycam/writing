@@ -154,32 +154,3 @@ Error responses have this shape:
 | `404 Not Found` | You have no alert with this `id`. | List your alerts to find the correct `id`. |
 | `409 Conflict` | The `Idempotency-Key` was already used with a different body. | Use a new key for a new request. |
 | `429 Too Many Requests` | You sent too many requests. | Wait the number of seconds in the `Retry-After` header, and then retry. |
-
-## Use This API From an AI Agent
-An AI agent can reach an endpoint through a *tool*. Here, a `cancel_weather_alert` tool on an MCP server maps to [`DELETE /alerts/{alertId}`](#cancel-an-alert).
-The tool definition doesn't mention the endpoint. The MCP server's code makes the connection: when it receives a call to `cancel_weather_alert`, it puts `alertId` into the path and sends the `DELETE` request.
-
-The model sees only the tool definition:
-
-```json
-{
-  "name": "cancel_weather_alert",
-  "description": "Permanently cancel one of the user's weather alerts. Use it only when the user asks to cancel an alert.",
-  "inputSchema": {
-    "type": "object",
-    "properties": {
-      "alertId": { "type": "string", "description": "The id of the alert, such as alert_123" }
-    },
-    "required": ["alertId"]
-  }
-}
-```
-
-When the model asks for this tool, the server sends the request and adds the API key, which the model never sees. It then translates the response into a tool result:
-
-| API response | Tool result | `isError` |
-| --- | --- | --- |
-| `204 No Content` | "Alert canceled." | `false` |
-| `404 Not Found` | "No alert with that ID. List the alerts to find the correct one." | `true` |
-
-Because canceling can't be undone, the application should ask the user to confirm before it runs the tool.
