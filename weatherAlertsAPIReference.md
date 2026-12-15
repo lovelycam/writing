@@ -50,7 +50,7 @@ curl https://api.example.com/v1/alerts \
   -H "X-API-Key: $WEATHER_API_KEY" \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: picnic-saturday-001" \
-  -d '{"location": "Denver", "condition": "rain", "notifyBy": "email"}'
+  -d '{"location": "San Francisco", "condition": "rain", "notifyBy": "email"}'
 ```
 
 ### Response
@@ -59,7 +59,7 @@ curl https://api.example.com/v1/alerts \
 ```json
 {
   "id": "alert_123",
-  "location": "Denver",
+  "location": "San Francisco",
   "condition": "rain",
   "notifyBy": "email",
   "createdAt": "2026-12-14T17:30:00Z"
@@ -100,7 +100,7 @@ curl "https://api.example.com/v1/alerts?limit=1" \
   "alerts": [
     {
       "id": "alert_123",
-      "location": "Denver",
+      "location": "San Francisco",
       "condition": "rain",
       "notifyBy": "email",
       "createdAt": "2026-12-14T17:30:00Z"
