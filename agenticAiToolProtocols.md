@@ -1,9 +1,11 @@
 # Agentic AI and Tool Protocols
 
-A language model can only produce output. To perform tasks such as checking the weather, searching your files, or opening a support ticket, it needs software that acts on its behalf. Here, *application* means the program that runs the model and carries out its requests, such as a chat app or a coding assistant. This guide explains how that works and how tool protocols standardize it. It's written for developers and technical writers who are new to AI agents.
+A language model can only produce output. To perform tasks such as checking the weather, searching your files, or opening a support ticket, it needs software that acts on its behalf. Here, *application* means the program that runs the model and carries out its requests, such as a chat app or a coding assistant. In this guide, you'll learn how agents use tools, how two protocols standardize their connections (the Model Context Protocol, or MCP, and Agent2Agent, or A2A), and how to stay safe. It's written for developers and technical writers who are new to AI agents.
 
 ## What Makes AI Agentic
-A chatbot answers a question. An *agent* works toward a goal: it chooses an action, looks at the result and decides what to do next.
+*Agentic* means "acting as an agent." Agentic AI doesn't only reply to you. It takes steps toward a goal, using tools and deciding for itself what to do next, within the limits you set.
+
+Compare a chatbot with an *agent*. Ask a chatbot how to plan a picnic around the weather, and it describes what to do. Ask an agent to plan one, and it checks the forecast, finds rain on Saturday, checks Sunday, and proposes that day instead.
 
 ```mermaid
 flowchart LR
@@ -49,30 +51,22 @@ The improved description answers four questions:
 ## Why Tool Protocols Matter
 Without a shared standard, each AI application needs custom code for each service. Five applications and ten services could mean 50 integrations. With a shared protocol, each application and each service implements it once: 15 implementations in total.
 
-The [Model Context Protocol](https://modelcontextprotocol.io/specification/latest) (MCP) is an open protocol for this. It connects AI applications to tools and data using [JSON-RPC 2.0](https://www.jsonrpc.org/specification) messages.
+The [Model Context Protocol](https://modelcontextprotocol.io/specification/latest) (MCP) is an open protocol for this. It connects AI applications to tools and data using [JSON-RPC 2.0](https://www.jsonrpc.org/specification) messages. JSON-RPC is a simple convention for asking another program to do something. A request names a *method*, such as `tools/call`, supplies its parameters, and carries an ID. The response repeats that ID with either a result or an error. (RPC stands for *remote procedure call*.)
 
 ## How MCP Works
+### Roles
 MCP defines three roles:
 
 | Role | What it is | Example |
 | --- | --- | --- |
 | Host | The AI application a person uses | A coding assistant |
 | Client | The connector inside the host that talks to a server | One connection to a weather server |
-| Server | A service that provides tools or data | A weather server |
+| Server | A program that provides tools and data | A weather server |
 
 The host is what this guide calls the *application*. It creates a separate client for each server it connects to.
 
-```mermaid
-flowchart LR
-    subgraph host["Application (host)"]
-        C1[MCP client 1]
-        C2[MCP client 2]
-    end
-    C1 <--> S1[Weather server]
-    C2 <--> S2[Calendar server]
-```
-
-A server can offer three kinds of features:
+### What a Server Offers
+An MCP server can offer three kinds of features:
 
 | Feature | Purpose | Typically controlled by |
 | --- | --- | --- |
@@ -80,30 +74,30 @@ A server can offer three kinds of features:
 | Resources | Data to use as context | The application |
 | Prompts | Reusable templates | The user |
 
-The two standard transports are stdio, for a server running on your computer, and Streamable HTTP, for a server reached over a network.
-
-### What Stateless Means
-MCP is a *stateless* protocol: an MCP server (the program that provides the tools) handles each request on its own, without relying on anything it learned from earlier requests. This is true even when the requests arrive over the same connection.
-
-Suppose a user asks for the weather in New York and then asks, "Is it still raining there?" The weather server doesn't remember the first request. The model can see the conversation, so it includes "New York" again in the next tool call.
-
-In MCP, this has two consequences:
-
-- **Every request describes itself.** The `_meta` object carries details such as the protocol version and the client's capabilities, which are the optional features the client supports.
-- **Anything that must carry over is passed explicitly.** The server returns an ID, often called a *handle*, and later requests include it. For example, a `create_weather_alert` tool returns the alert ID `alert_123`, and a later `cancel_weather_alert` call passes that ID back.
-
-Stateless doesn't mean the server stores nothing. The server can keep the alert's settings, but it finds them by the ID in the request, not by remembering who sent the last one.
-
-This creates a practical design problem: who keeps the ID? During a conversation, the application holds the history that includes `alert_123`, and the model reads it from there when it calls `cancel_weather_alert`. If the user returns in a new conversation, that history might be gone. The application needs to save the alert ID, or the MCP server can offer a `list_weather_alerts` tool so that the model can look it up.
-
-Because no request depends on an earlier one, any copy of an MCP server that can reach the same stored data can handle any request. This makes it easier to run many copies.
-
-Earlier revisions of MCP began each connection with an initialization step that set up a session, so you might see that approach in older tutorials.
+### Connecting to a Server
+The two standard transports are stdio, for a server running on your computer, and Streamable HTTP, for a server reached over a network. The choice affects setup and security: a stdio server typically gets its credentials from your computer's environment, while a shared HTTP server needs a way to check who is making each request.
 
 ## A Tool Call, Step by Step
-These examples follow the 2026-07-28 revision of the specification.
+The messages in these examples travel between the MCP client, inside the application, and the MCP server. The model never sees them in this form, because the application translates between the model and MCP. The examples follow the 2026-07-28 revision of the specification.
 
-First, the client (hosted by the application) asks what tools are available with a `tools/list` request. The MCP server describes each one:
+```mermaid
+sequenceDiagram
+    participant M as Model
+    participant A as Application (MCP client)
+    participant S as MCP server
+    A->>S: tools/list request
+    S-->>A: Tool definitions
+    A->>M: User's question and tool definitions
+    M->>A: Request to call get_weather
+    A->>S: tools/call request
+    S-->>A: Result
+    A->>M: Result
+    M->>A: Answer
+```
+
+First, the client asks what tools are available with a `tools/list` request. The MCP server describes each one:
+
+**Server → client** (one entry from the `tools/list` response):
 
 ```json
 {
@@ -119,7 +113,11 @@ First, the client (hosted by the application) asks what tools are available with
 }
 ```
 
+The `inputSchema` is written in [JSON Schema](https://json-schema.org/), a standard way to describe the shape of JSON data: which fields it has, what type each one is, and which are required. It lets software check a tool's arguments before running it. To remember how it differs from JSON-RPC: JSON-RPC is the envelope, and JSON Schema is the form that says what may go inside it.
+
 When the model asks for the weather, the client sends a `tools/call` request. The `_meta` object holds the information that makes the request self-contained:
+
+**Client → server:**
 
 ```json
 {
@@ -137,7 +135,9 @@ When the model asks for the weather, the client sends a `tools/call` request. Th
 }
 ```
 
-The MCP server returns the result, which the application passes to the model:
+The server returns the result, which the application passes to the model:
+
+**Server → client:**
 
 ```json
 {
@@ -153,7 +153,25 @@ The MCP server returns the result, which the application passes to the model:
 }
 ```
 
-If the tool fails, the MCP server sets `isError` to `true` and explains why. A helpful message, such as "The date must be in the future," lets the model correct its request and try again.
+If the tool fails, the server sets `isError` to `true` and explains why. A helpful message, such as "Location not found. Check the spelling," lets the model correct its request and try again.
+
+### What Stateless Means
+MCP is a *stateless* protocol: an MCP server handles each request on its own, without relying on anything it learned from earlier requests. This is true even when the requests arrive over the same connection.
+
+Suppose a user asks for the weather in New York and then asks, "Is it still raining there?" The weather server doesn't remember the first request. The model can see the conversation, so it includes "New York" again in the next tool call.
+
+In MCP, this has two consequences:
+
+- **Every request describes itself.** The `_meta` object carries details such as the protocol version and the client's capabilities, which are the optional features the client supports.
+- **Anything that must carry over is passed explicitly.** The server returns an ID, often called a *handle*, and later requests include it. For example, a `create_weather_alert` tool returns the alert ID `alert_123`, and a later `cancel_weather_alert` call passes that ID back.
+
+Stateless doesn't mean the server stores nothing. The server can keep the alert's settings, but it finds them by the ID in the request, not by remembering who sent the last one.
+
+This creates a practical design problem: who keeps the ID? During a conversation, the application holds the history that includes `alert_123`, and the model reads it from there when it calls `cancel_weather_alert`. If the user returns in a new conversation, that history might be gone. The application needs to save the alert ID, or the server can offer a `list_weather_alerts` tool so that the model can look it up.
+
+Because no request depends on an earlier one, any copy of a server that can reach the same stored data can handle any request. This makes it easier to run many copies.
+
+Earlier revisions of MCP began each connection with an initialization step that set up a session, so you might see that approach in older tutorials.
 
 ## MCP and A2A
 MCP connects an agent to tools and data. The [Agent2Agent Protocol](https://a2a-protocol.org/latest/) (A2A) connects an agent to *other agents*, so one can delegate work to another without seeing its internal memory or tools.
@@ -169,12 +187,12 @@ For example, an assistant that helps plan outdoor events might use both:
 - **MCP** to check the current weather. It's one well-defined operation: give a location and get the conditions. The assistant stays in charge.
 - **A2A** to ask a venue's agent to move a picnic because of rain. The venue agent decides its own steps and can come back with questions about dates or indoor spaces.
 
-To choose between them, ask: *Am I using a tool, or delegating a task?* The line isn't always sharp. A simple move with every detail known in advance could be an MCP tool, such as `reschedule_event`.
+To choose between them, ask: *Am I using a tool, or delegating a task?* The line isn't always sharp. Moving an event with every detail known in advance could be an MCP tool, such as `reschedule_event`.
 
 The two protocols are complementary. The venue agent might use MCP to reach its own tools.
 
 ## Safety
-Tools can change data and expose private information. The main risk to understand is *prompt injection*: text that a model was only asked to read is treated as an instruction. A model receives your request and its tool results as text, and it can't reliably tell them apart.
+Tools can change data and expose private information. The main risk to understand is *prompt injection*, in which a model treats text that it was only asked to read as an instruction. A model receives the user's request and its tool results as text, and it can't reliably tell them apart.
 
 For example:
 
