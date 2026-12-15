@@ -1,6 +1,6 @@
 # Chris Campbell: Technical Writing Portfolio
 
-I'm a Developer Experience (DevX) and Platform Documentation Lead with 10+ years of experience owning end-to-end developer surfaces, unified information architectures, and API-first documentation systems for complex cloud and developer platforms.
+I'm a Developer Experience (DevX) and Platform Documentation Lead with 10+ years of experience owning end-to-end developer surfaces, unified information architectures, and API-first documentation systems for complex cloud and developer platforms. I also build and document AI-assisted workflows, including a Claude Code skill that checks task topics against source code, the API, and the UI.
 
 ## Case Studies
 
