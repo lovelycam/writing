@@ -7,7 +7,7 @@ I'm a Developer Experience (DevX) and Platform Documentation Lead with 10+ years
 | Case study | Audience | Summary |
 | --- | --- | --- |
 | [Rearchitecting API Gateway Documentation](caseStudyDocumentationArchitecture.md) | Documentation leads | Restructured hundreds of pages by user task |
-| [Verifying Task Documentation at Scale](caseStudyTaskVerification.md) | Documentation leads | Built an AI skill that checks task topics against source code, the API, and the UI |
+| [Verifying Task Documentation at Scale](caseStudyTaskVerification.md) | Documentation leads | Built a Claude Code skill that checks task topics against source code, the API, and the UI |
 
 ## Writing Samples
 
