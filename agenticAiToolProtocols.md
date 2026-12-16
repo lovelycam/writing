@@ -47,7 +47,7 @@ A **tool** has three main parts:
 
 Together, these three parts form a *tool definition*, sometimes called a *tool schema*.
 
-The model relies on the name and description to choose a tool, so clear writing directly affects how well an agent behaves.
+The model relies on the name and description to choose a tool, so a clear tool definition directly affects how well an agent behaves.
 
 ### Writing a Tool Description
 Suppose an agent has a `search` tool for the public web and a `lookup` tool for official weather warnings. A user asks, "Are there any wind advisories for San Francisco?"
@@ -58,17 +58,16 @@ Here are two descriptions of the `lookup` tool.
 
 > Gets information.
 
-The description doesn't say what the tool searches or when to use it. The model might choose `search` instead and present a warning from an old news article as current.
+The description doesn't say what the tool does or when to use it. The model might choose `search` instead and present a warning from an old news article as current.
 
 **Improved description:**
 
 > Searches official weather warnings for a location and returns the active ones. Use it for questions about current wind, flood, heat, and other severe weather warnings and advisories. Don't use it for weather news or past events; use `search` for those.
 
-The improved description answers four questions:
+The improved description answers three questions:
 
-- **What does it do?** It returns the active warnings for a location.
-- **What does it search?** Official weather warnings.
-- **When should the model use it?** For questions about current severe weather. It describes the kinds of questions, because the model can't know which warnings are active before it searches.
+- **What does it do?** It returns the active official weather warnings for a location.
+- **When should the model use it?** For questions about current severe weather.
 - **When shouldn't it?** For weather news or past events. Naming the other tool tells the model where to go instead.
 
 ## Why Tool Protocols Matter
@@ -138,9 +137,13 @@ In step 1, the client sends a `tools/list` request to ask what tools are availab
 }
 ```
 
+An application often performs steps 1 and 2 ahead of time and reuses the tool list.
+
 The `inputSchema` is written in [JSON Schema](https://json-schema.org/), a standard way to describe the shape of JSON data: which fields it has, what type each one is, and which are required. It lets the client or the server check a tool's arguments before the tool runs.
 
-In steps 3 and 4, the application gives the model the tool definitions, and the model asks for the weather. In step 5, the client sends a `tools/call` request:
+In steps 3 and 4, the application gives the model the tool definitions, and the model asks for the weather. The application decides whether to allow the request, which it usually does for a harmless lookup like this one.
+
+In step 5, the client sends a `tools/call` request:
 
 **Client's request, step 5** (simplified):
 
@@ -178,18 +181,14 @@ In step 6, the server returns the result, which the application passes to the mo
 
 In step 8, the model uses the result to answer the user.
 
-If the tool fails, the server sets `isError` to `true` and explains why. A helpful message, such as "Location not found. Check the spelling," lets the model correct its request and try again.
+If the tool fails, the server sets `isError` to `true` and returns a message that explains why, such as "Location not found. Check the spelling," so the model can correct its request.
 
 ### What Stateless Means
-MCP is a *stateless* protocol: a server handles each request on its own, without relying on anything it learned from earlier requests, even over the same connection.
+MCP is a *stateless* protocol: a server handles each request on its own, without relying on anything it learned from earlier requests.
 
-Suppose a user asks for the weather in San Francisco and then asks, "Is it still raining there?" The model can see the whole conversation, so it knows that "there" means San Francisco. However, the weather server can't see the whole conversation. It receives only the next tool call, so the model has to include "San Francisco" again.
+Suppose a user asks for the weather in San Francisco and then asks, "Is it still raining there?" The model can see the whole conversation, so it knows that "there" means San Francisco. The weather server can't, so the model has to include "San Francisco" in the next tool call.
 
-In MCP, anything that must carry over is passed explicitly. The server returns an ID, often called a *handle*, and later requests include it. For example, a `create_weather_alert` tool returns the alert ID `alert_123`, and a later `cancel_weather_alert` call passes that ID back. The server still stores the alert, but it finds it by the ID in the request, not by remembering who sent the last one.
-
-Who keeps the ID? During a conversation, it's in the history the application holds. In a new conversation, the application has to save it, or the server can offer a `list_weather_alerts` tool so the model can look it up.
-
-Because no request depends on an earlier one, any copy of a server that can reach the same stored data can handle any request. This makes it easier to run many copies.
+Anything that must carry over is passed explicitly. For example, a `create_weather_alert` tool returns an alert ID such as `alert_123`, and a later `cancel_weather_alert` call passes that ID back. The server can still store the alert, but it finds it by the ID. Because no request depends on an earlier one, any copy of a server can handle any request, which makes it easier to run many copies.
 
 ## MCP and A2A
 MCP connects an agent to tools and data. The [Agent2Agent Protocol](https://a2a-protocol.org/latest/) (A2A) connects an agent to *other agents*, so one can delegate work to another without seeing its internal memory or tools.
@@ -207,16 +206,12 @@ For example, an agent that helps plan outdoor events might use both:
 
 To choose between them, ask: *Am I using a tool, or delegating a task?* The line isn't always sharp. Moving an event with every detail known in advance could be an MCP tool, such as `reschedule_event`.
 
-The two protocols are complementary. The venue agent might use MCP to reach its own tools.
-
 ## When Things Go Wrong
 Tool calls can fail because they depend on networks and other systems.
 
 | What goes wrong | How you notice | How to recover |
 | --- | --- | --- |
 | **Timeout** | No response arrives in the time allowed. The request might still have succeeded. | Retry requests that only read data. For actions, first check whether the action happened. Otherwise, a retry might repeat the action, such as creating two alerts. |
-| **Partial write** | A weather alert is created, but its notification settings aren't saved | Read the current state, then finish or undo the change. |
-| **Stale cache** | The tool list or forecast is out of date | Check how old it is, and fetch it again. |
 | **Authorization denial** | The MCP server refuses the request | Don't simply retry. Ask the user to sign in or grant access. |
 | **Stalled agent handoff** | A delegated task never finishes | Check the task's status, then cancel it or hand it off to a person. |
 
@@ -251,18 +246,11 @@ You can tell a model to ignore instructions in web pages, but that isn't a guara
 The MCP specification says that there should always be a person in the loop who can deny a tool call.
 
 ### When to Hand Off to a Person
-Approval is planned: the application asks before a risky action. A *fallback* covers what happens when an agent can't or shouldn't continue on its own, such as when two forecasts disagree or a tool call keeps failing. Set clear triggers for handing off, such as three failed attempts, so that an agent doesn't loop indefinitely.
+Approval is planned: the application asks before a risky action. A *fallback* covers what happens when an agent can't or shouldn't continue on its own, such as when a tool call keeps failing. Set clear triggers for handing off, such as three failed attempts, so that an agent doesn't loop indefinitely.
 
-Both protocols can pause work to get more information:
+Both protocols can pause work to ask a person. An MCP server can ask the user a question partway through a tool call, a feature called *elicitation*. An A2A task can move to an *input-required* state.
 
-- **MCP:** A server can ask the user a question partway through a tool call, a feature called *elicitation*. For example, a `create_weather_alert` tool might ask which of two towns named Springfield the user means. This works only if the application declares that it supports elicitation.
-- **A2A:** A task can move to an *input-required* state. A venue agent might use it to ask whether to book an indoor room that costs extra, and the planning agent passes the question to the user.
-
-Whichever protocol you use, follow these rules:
-
-- **Don't accept an agent's word as approval.** If another agent reports that the user agreed, confirm it against a record of the user's consent before any sensitive action.
-- **Treat silence as "no."** If nobody answers, leave things as they are.
-- **Hand over enough context.** Say what was attempted, why it stopped, and what the choices are.
+Two rules apply to both: don't accept another agent's word that the user approved a sensitive action, and treat silence as "no."
 
 ## Further Reading
 - [MCP specification](https://modelcontextprotocol.io/specification/latest)
