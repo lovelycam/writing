@@ -4,7 +4,7 @@ I led the team that wrote the documentation for an API gateway on an enterprise 
 
 **My role:** I led the writing team, introduced and designed information architecture (IA), unified the gateway and policy documentation, and coordinated its phased publication.
 
-**Team:** Three senior technical writers. I also collaborated with leadership, product management, engineering, and UX.
+**Team:** Three senior technical writers. I also collaborated with product management, engineering, and UX.
 
 **Timeframe:** Two months
 
@@ -21,14 +21,14 @@ I made two significant architectural changes:
 I coordinated the publication of hundreds of interdependent pages in phases. The rollout spanned several products, not just the API gateway, so I worked with other teams of writers to agree on the order. Each page was published only after the pages it depended on were live, which minimized site downtime and prevented large numbers of broken links.
 
 ## IA Principles Applied
-- **Task-based organization:** Topics are grouped by jobs to be done, so the structure matches how readers think about their work, not how the product is built. A reader who wants to secure an API looks under what they want to do, instead of needing to know which product component handles it. This reduces the product knowledge a reader needs before finding an answer.
-- **Hierarchy and taxonomy:** A nested structure replaced a flat list of topics. Related topics sit under clearly labeled parent groups, which shows how the content relates and gives readers a map of the documentation. Consistent groups and labels also help writers decide where new content belongs.
-- **Breadth versus depth:** The original hierarchy was broad and shallow. A reader faced hundreds of topics at once and had to scan them all to find the right one. But in the new structure, each level offers only a few choices, and each choice narrows the search. Readers choose from a short list at each step instead of scanning a long one, so they find information faster and with less effort.
-- **Findability and discoverability:** Readers can locate information by scanning groups instead of searching through hundreds of sibling topics. Clear group labels help readers find what they're looking for, and help them come across related content they didn't know to search for. Findability was the central problem the project set out to solve.
-- **Content consolidation:** Policy documentation merged into the core gateway documentation, giving readers one place to look. Before, readers had to know that policies were documented separately and search both sets of pages. Consolidation also surfaced duplicate and, occasionally, conflicting content.
-- **Co-location of related content:** Policy topics sit with the gateway topics they relate to. A reader working on a task finds the related procedures and reference together, without following cross-links between separate sections. This also reduced reliance on the tangled cross-links that made related topics hard to connect.
-- **Dependency and release sequencing:** Phased publication released prerequisite content first. Each page went live only after the pages it depended on, which prevented broken links and minimized site downtime. Agreeing on the order across several products made this a cross-team effort.
-- **Scalability:** The new structure can absorb new policies without crowding the top level. New topics join the relevant group, so the top-level groups stay stable and the structure doesn't need reorganizing as the product grows. Readers keep the paths they already know.
+- **Task-based organization:** Topics are grouped by jobs to be done, so the structure matches how readers think about their work, not how the product is built.
+- **Hierarchy and taxonomy:** A nested structure with consistent, labeled groups replaced a flat list, giving readers a map and helping writers decide where new content belongs.
+- **Breadth versus depth:** The original hierarchy was broad and shallow, so readers scanned hundreds of topics. Now each level offers only a few choices, and each choice narrows the search.
+- **Findability and discoverability:** Readers locate information by scanning groups, and they come across related content they didn't know to search for. Findability was the central problem the project set out to solve.
+- **Content consolidation:** Policy documentation merged into the core gateway documentation, giving readers one place to look. The merge also surfaced duplicate and, occasionally, conflicting content.
+- **Co-location of related content:** Policy topics sit with the gateway topics they relate to, so readers find related procedures and reference together without following cross-links.
+- **Dependency and release sequencing:** Phased publication released prerequisite content first, which prevented broken links. Agreeing on the order across several products made this a cross-team effort.
+- **Scalability:** New topics join the relevant group, so the top-level structure stays stable as the product grows.
 
 ### Task-Based Organization
 Documentation can be organized around the product's components or around what readers are trying to do. These diagrams show the same four topics organized both ways. They illustrate the shift I made.
